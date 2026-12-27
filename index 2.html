@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b2d"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Forma za Zero</title>
+<style>
+:root{--green:#173b2d;--mint:#dff3e7;--bg:#f4f7f4;--ink:#183128;--muted:#6d7c73;--white:#fff;--line:#e4ebe5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--green);color:white;padding:24px 18px 20px;border-radius:0 0 24px 24px}
+header small{opacity:.8}h1{font-size:25px;margin:5px 0}header p{margin:5px 0 0;color:#d8e9df}
+main{max-width:620px;margin:auto;padding:14px 14px 90px}.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.tabs button{border:0;background:#e8eee9;border-radius:12px;padding:9px 2px;font-size:11px;color:var(--ink)}.tabs button.active{background:var(--green);color:white}
+.page{display:none}.page.active{display:block}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 2px 10px #173b2d08}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.muted{color:var(--muted);font-size:13px}.big{font-size:28px;font-weight:750}.metric{font-size:22px;font-weight:700}
+input,select{width:100%;padding:12px;border:1px solid #d8e2da;border-radius:12px;font:inherit;background:white;color:var(--ink);margin:5px 0 10px}
+button.primary,.plus{background:var(--green);color:white;border:0;border-radius:12px;padding:12px 15px;font-weight:650;font-size:15px}
+button.secondary{background:var(--mint);color:var(--green);border:0;border-radius:12px;padding:11px 13px;font-weight:650}
+label{font-size:13px;font-weight:650;display:block;margin-top:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.progress{height:10px;background:#e8eee9;border-radius:9px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:#56a779;width:0}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.preset{display:flex;flex-wrap:wrap;gap:7px}.preset button{border:1px solid var(--line);background:white;border-radius:20px;padding:8px 11px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+</style></head>
+<body>
+<header><small>TWÓJ CODZIENNY KOMPAN</small><h1>🌿 Forma za Zero</h1><p>Małe kroki. Dobre nawyki. Twoje tempo.</p></header>
+<main>
+<div class="tabs">
+<button class="active" data-tab="home">🏠<br>Start</button><button data-tab="food">🍽️<br>Jedzenie</button><button data-tab="weight">⚖️<br>Waga</button><button data-tab="plan">📅<br>Plan</button><button data-tab="water">💧<br>Woda</button>
+</div>
+<section id="home" class="page active">
+<div class="card"><div class="row between"><div><div class="muted">Dzisiejsze kalorie</div><div class="big" id="homeKcal">0 <span class="muted">kcal</span></div></div><div style="text-align:right"><div class="muted">Cel dzienny</div><div class="metric" id="homeGoal">2000 kcal</div></div></div><div class="progress"><span id="calProgress"></span></div><div class="muted" id="calLeft">Pozostało 2000 kcal</div></div>
+<div class="grid"><div class="card"><div class="muted">Wypita woda</div><div class="big" id="homeWater">0 ml</div></div><div class="card"><div class="muted">Ostatnia waga</div><div class="big" id="homeWeight">—</div></div></div>
+<div class="card"><h3>Ustaw swój cel kalorii</h3><label for="goal">Dzienny cel (kcal)</label><input id="goal" type="number" min="1000" max="5000" value="2000"><button class="primary" id="saveGoal">Zapisz cel</button><p class="muted">To wartość startowa, nie indywidualna porada dietetyczna. Dobierz cel rozsądnie do wieku, wzrostu, aktywności i zdrowia.</p></div>
+<div class="card"><h3>Na dziś</h3><p class="muted">Dodaj posiłek, zapisz wagę i pamiętaj o regularnym piciu wody. Nie musisz robić wszystkiego idealnie.</p></div>
+</section>
+<section id="food" class="page">
+
+<div class="card">
+<h3>🧮 Kalkulator kalorii z gramatury</h3>
+<p class="muted">Wybierz produkt, wpisz ilość w gramach, a aplikacja obliczy kalorie na podstawie wartości na 100 g.</p>
+<label>Produkt</label>
+<input id="calcProduct" list="productChoices" placeholder="np. pierś z kurczaka" autocomplete="off">
+<datalist id="productChoices">
+<option value="Pierś z kurczaka"></option><option value="Udko z kurczaka bez skóry"></option><option value="Ryż biały suchy"></option><option value="Ryż ugotowany"></option><option value="Makaron suchy"></option><option value="Makaron ugotowany"></option><option value="Ziemniaki gotowane"></option><option value="Frytki"></option><option value="Jajko"></option><option value="Chleb pełnoziarnisty"></option><option value="Bułka pszenna"></option><option value="Płatki owsiane"></option><option value="Banan"></option><option value="Jabłko"></option><option value="Skyr naturalny"></option><option value="Jogurt naturalny"></option><option value="Twaróg półtłusty"></option><option value="Ser żółty"></option><option value="Oliwa"></option><option value="Łosoś"></option><option value="Pomidor"></option><option value="Ogórek"></option><option value="Brokuł"></option><option value="Orzechy włoskie"></option>
+</datalist>
+<div class="grid"><div><label>Kalorie na 100 g</label><input id="calcPer100" type="number" min="0" step="0.1" placeholder="np. 165"></div><div><label>Ilość (gramy)</label><input id="calcGrams" type="number" min="1" step="1" value="100"></div></div>
+<label>Posiłek</label><select id="calcType"><option>Śniadanie</option><option>Obiad</option><option>Kolacja</option><option>Przekąska</option></select>
+<div class="row between" style="margin:12px 0"><span class="muted">Wyliczona wartość</span><strong class="metric" id="calcResult">— kcal</strong></div>
+<button class="primary" id="addCalculated">Dodaj wyliczenie do dziennika</button>
+<p class="muted">Wartości są orientacyjne i mogą się różnić zależnie od marki i przygotowania. Dla produktów pakowanych wpisz wartość z etykiety.</p>
+</div>
+
+<div class="card"><h3>Dodaj jedzenie</h3><label>Nazwa produktu / posiłku</label><input id="foodName" placeholder="np. owsianka z bananem"><div class="grid"><div><label>Kalorie (kcal)</label><input id="foodKcal" type="number" min="0" placeholder="350"></div><div><label>Posiłek</label><select id="foodType"><option>Śniadanie</option><option>Obiad</option><option>Kolacja</option><option>Przekąska</option></select></div></div><button class="primary" id="addFood">Dodaj do dziennika</button></div>
+<div class="card"><div class="row between"><h3>Dziennik dnia</h3><span class="muted" id="foodDate"></span></div><div id="foodList" class="muted">Brak wpisów. Dodaj pierwszy posiłek.</div></div>
+</section>
+<section id="weight" class="page">
+<div class="card"><h3>Zapisz wagę</h3><label>Waga (kg)</label><input id="weightValue" type="number" min="20" max="400" step=".1" placeholder="np. 85.5"><label>Data</label><input id="weightDate" type="date"><button class="primary" id="addWeight">Zapisz pomiar</button></div>
+<div class="card"><h3>Historia pomiarów</h3><div id="weightList" class="muted">Nie ma jeszcze pomiarów.</div></div>
+</section>
+<section id="plan" class="page">
+<div class="card"><h3>Prosty plan posiłków</h3><p class="muted">Przykładowe pomysły – zamieniaj składniki według apetytu i potrzeb.</p>
+<div class="item"><b>🥣 Śniadanie</b><br>Owsianka, jogurt naturalny i owoce.</div><div class="item"><b>🍗 Obiad</b><br>Kurczak lub tofu, kasza/ryż i duża porcja warzyw.</div><div class="item"><b>🍎 Przekąska</b><br>Owoc i garść orzechów albo skyr.</div><div class="item"><b>🥗 Kolacja</b><br>Kanapki pełnoziarniste z jajkiem i warzywami.</div></div>
+<div class="card"><h3>Lista zakupów</h3><p class="muted">Jajka • płatki owsiane • jogurt/skyr • owoce • warzywa • ryż/kasza • kurczak/tofu • pieczywo pełnoziarniste • orzechy</p></div>
+</section>
+<section id="water" class="page">
+<div class="card"><h3>Nawodnienie 💧</h3><div class="big" id="waterTotal">0 ml</div><div class="progress"><span id="waterProgress"></span></div><div class="muted" id="waterGoalText">Cel orientacyjny: 2000 ml</div><div class="preset" style="margin:15px 0"><button data-water="150">+150 ml</button><button data-water="250">+250 ml</button><button data-water="500">+500 ml</button></div><button class="secondary" id="resetWater">Wyzeruj dzisiejszy licznik</button></div>
+<div class="card"><h3>Przypomnienia o wodzie</h3><label>Przypominaj co (minuty), gdy aplikacja jest otwarta</label><select id="reminder"><option value="0">Wyłączone</option><option value="30">Co 30 minut</option><option value="60">Co 60 minut</option><option value="90">Co 90 minut</option><option value="120">Co 2 godziny</option></select><p class="muted" id="reminderStatus">Przypomnienia są wyłączone.</p></div>
+</section>
+<footer>Dane zapisują się na tym urządzeniu. Aplikacja nie zastępuje porady lekarza ani dietetyka.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
+let db=JSON.parse(localStorage.getItem('formaZero')||'{}'); db.food??={};db.weights??=[];db.water??={};db.goal??=2000;
+function save(){localStorage.setItem('formaZero',JSON.stringify(db));render()}
+function dayFood(){return db.food[today()]||[]}
+function dayWater(){return db.water[today()]||0}
+function render(){
+$('goal').value=db.goal;$('homeGoal').textContent=db.goal+' kcal';
+let kcal=dayFood().reduce((s,x)=>s+x.kcal,0);$('homeKcal').innerHTML=kcal+' <span class="muted">kcal</span>';$('calProgress').style.width=Math.min(100,kcal/db.goal*100)+'%';$('calLeft').textContent=kcal<=db.goal?'Pozostało '+(db.goal-kcal)+' kcal':'Przekroczono cel o '+(kcal-db.goal)+' kcal';
+$('homeWater').textContent=dayWater()+' ml';$('waterTotal').textContent=dayWater()+' ml';$('waterProgress').style.width=Math.min(100,dayWater()/2000*100)+'%';
+$('homeWeight').textContent=db.weights.length?db.weights[db.weights.length-1].kg+' kg':'—';
+$('foodDate').textContent=today();$('foodList').innerHTML=dayFood().length?dayFood().map((x,i)=>`<div class="item"><div class="row between"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.type)}</div></div><b>${x.kcal} kcal <button class="secondary" data-del-food="${i}">Usuń</button></b></div></div>`).join(''):'Brak wpisów. Dodaj pierwszy posiłek.';
+$('weightList').innerHTML=db.weights.length?[...db.weights].reverse().map((x,i)=>`<div class="item row between"><span>${x.date}</span><b>${x.kg} kg</b><button class="secondary" data-del-weight="${db.weights.length-1-i}">Usuń</button></div>`).join(''):'Nie ma jeszcze pomiarów.';
+$('waterGoalText').textContent='Cel orientacyjny: 2000 ml';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+$('saveGoal').onclick=()=>{let v=Number($('goal').value);if(v>=1000&&v<=5000){db.goal=v;save()}else alert('Wpisz wartość od 1000 do 5000 kcal.')};
+
+const nutrition={"Pierś z kurczaka":165,"Udko z kurczaka bez skóry":175,"Ryż biały suchy":360,"Ryż ugotowany":130,"Makaron suchy":350,"Makaron ugotowany":155,"Ziemniaki gotowane":87,"Frytki":312,"Jajko":143,"Chleb pełnoziarnisty":247,"Bułka pszenna":285,"Płatki owsiane":370,"Banan":89,"Jabłko":52,"Skyr naturalny":63,"Jogurt naturalny":61,"Twaróg półtłusty":133,"Ser żółty":350,"Oliwa":884,"Łosoś":208,"Pomidor":18,"Ogórek":15,"Brokuł":34,"Orzechy włoskie":654};
+function updateCalc(){let name=$('calcProduct').value.trim(),per=Number($('calcPer100').value),grams=Number($('calcGrams').value);if(nutrition[name]!==undefined&&$('calcPer100').dataset.manual!=='1'){$('calcPer100').value=nutrition[name];per=nutrition[name]}let total=per>0&&grams>0?Math.round(per*grams/100):null;$('calcResult').textContent=total===null?'— kcal':total+' kcal'}
+$('calcProduct').addEventListener('input',()=>{$('calcPer100').dataset.manual='';updateCalc()});
+$('calcPer100').addEventListener('input',()=>{$('calcPer100').dataset.manual='1';updateCalc()});
+$('calcGrams').addEventListener('input',updateCalc);
+$('addCalculated').onclick=()=>{let name=$('calcProduct').value.trim(),per=Number($('calcPer100').value),grams=Number($('calcGrams').value);if(!name||per<=0||grams<=0)return alert('Wpisz produkt, kalorie na 100 g i gramaturę.');let kcal=Math.round(per*grams/100);db.food[today()]??=[];db.food[today()].push({name:name+' ('+grams+' g)',kcal,type:$('calcType').value});$('calcProduct').value='';$('calcPer100').value='';$('calcPer100').dataset.manual='';$('calcGrams').value='100';updateCalc();save()};
+
+$('addFood').onclick=()=>{let name=$('foodName').value.trim(),kcal=Number($('foodKcal').value);if(!name||!Number.isFinite(kcal)||kcal<0)return alert('Uzupełnij nazwę i poprawną liczbę kalorii.');db.food[today()]??=[];db.food[today()].push({name,kcal,type:$('foodType').value});$('foodName').value='';$('foodKcal').value='';save()};
+$('addWeight').onclick=()=>{let kg=Number($('weightValue').value),date=$('weightDate').value||today();if(kg<20||kg>400)return alert('Wpisz prawidłową wagę.');db.weights.push({kg,date});db.weights.sort((a,b)=>a.date.localeCompare(b.date));$('weightValue').value='';save()};
+document.addEventListener('click',e=>{if(e.target.dataset.delFood!==undefined){dayFood().splice(Number(e.target.dataset.delFood),1);save()}if(e.target.dataset.delWeight!==undefined){db.weights.splice(Number(e.target.dataset.delWeight),1);save()}if(e.target.dataset.water){db.water[today()]=dayWater()+Number(e.target.dataset.water);save()}});
+$('resetWater').onclick=()=>{db.water[today()]=0;save()};
+$('weightDate').value=today();
+let reminderTimer=null;
+$('reminder').onchange=()=>{clearInterval(reminderTimer);let mins=Number($('reminder').value);if(!mins){$('reminderStatus').textContent='Przypomnienia są wyłączone.';return}if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();reminderTimer=setInterval(()=>{if(document.visibilityState==='visible'){if('Notification'in window&&Notification.permission==='granted')new Notification('Forma za Zero',{body:'Czas napić się wody 💧'});else alert('Czas napić się wody 💧')}},mins*60000);$('reminderStatus').textContent='Przypomnę co '+mins+' min, gdy aplikacja jest otwarta.'};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script></body></html>
