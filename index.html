@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#173b2d"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#173b2d"><meta name="apple-mobile-web-app-title" content="Forma za Zero"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Forma za Zero</title>
@@ -34,7 +34,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 <div class="card"><div class="row between"><div><div class="muted">Dzisiejsze kalorie</div><div class="big" id="homeKcal">0 <span class="muted">kcal</span></div></div><div style="text-align:right"><div class="muted">Cel dzienny</div><div class="metric" id="homeGoal">2000 kcal</div></div></div><div class="progress"><span id="calProgress"></span></div><div class="muted" id="calLeft">Pozostało 2000 kcal</div></div>
 <div class="grid"><div class="card"><div class="muted">Wypita woda</div><div class="big" id="homeWater">0 ml</div></div><div class="card"><div class="muted">Ostatnia waga</div><div class="big" id="homeWeight">—</div></div></div>
 <div class="card"><h3>Ustaw swój cel kalorii</h3><label for="goal">Dzienny cel (kcal)</label><input id="goal" type="number" min="1000" max="5000" value="2000"><button class="primary" id="saveGoal">Zapisz cel</button><p class="muted">To wartość startowa, nie indywidualna porada dietetyczna. Dobierz cel rozsądnie do wieku, wzrostu, aktywności i zdrowia.</p></div>
-<div class="card"><h3>Na dziś</h3><p class="muted">Dodaj posiłek, zapisz wagę i pamiętaj o regularnym piciu wody. Nie musisz robić wszystkiego idealnie.</p></div>
+<div class="card"><h3>📲 Zainstaluj na iPhonie</h3><p class="muted">Otwórz tę stronę w Safari, dotknij Udostępnij, wybierz „Dodaj do ekranu początkowego”, a następnie „Dodaj”.</p></div><div class="card"><h3>Na dziś</h3><p class="muted">Dodaj posiłek, zapisz wagę i pamiętaj o regularnym piciu wody. Nie musisz robić wszystkiego idealnie.</p></div>
 </section>
 <section id="food" class="page">
 
@@ -95,6 +95,31 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 <div class="item"><b>Piątek</b><br><span class="muted">Trening C – tylko jeśli poprzednie treningi nie nasiliły objawów</span></div>
 <p class="muted">Między treningami odpoczynek. Nie nadrabiaj opuszczonych sesji.</p>
 </div>
+
+<div class="card">
+<h3>⏱️ Stoper treningowy</h3>
+<div class="big" id="trainingTimer">00:00</div>
+<div class="row"><button class="primary" id="timerStart">Start</button><button class="secondary" id="timerPause">Pauza</button><button class="secondary" id="timerReset">Reset</button></div>
+<p class="muted">Stoper mierzy czas sesji. Nie zwiększaj intensywności tylko po to, by poprawić wynik.</p>
+</div>
+<div class="card">
+<h3>✅ Zapis sesji</h3>
+<label>Liczba wykonanych serii (łącznie)</label><input id="sessionSets" type="number" min="0" max="50" value="0">
+<label>Łączna liczba powtórzeń (jeśli dotyczy)</label><input id="sessionReps" type="number" min="0" max="500" value="0">
+<label>Jak się czułeś?</label><select id="sessionFeel"><option value="Dobrze">Dobrze</option><option value="Lekko">Lekko</option><option value="Zmęczenie">Zmęczenie</option><option value="Objawy bólowe">Objawy bólowe – przerwano</option></select>
+<p class="muted">Zapisuj tylko rzeczywiście wykonane ćwiczenia. Nie ćwicz przez ból ani drętwienie.</p>
+</div>
+<div class="card">
+<h3>🗓️ Kalendarz aktywności</h3>
+<div id="trainingCalendar"></div>
+<p class="muted">Zielone dni oznaczają zapisany trening. To zapis aktywności, nie ocena sprawności.</p>
+</div>
+<div class="card">
+<h3>🏅 Twoje postępy</h3>
+<div class="grid"><div><div class="muted">Zapisane sesje</div><div class="big" id="trainingCount">0</div></div><div><div class="muted">Poziom nawyku</div><div class="big" id="trainingLevel">Start</div></div></div>
+<div class="progress"><span id="trainingProgress"></span></div>
+<div class="muted" id="trainingAchievement">Pierwszy krok zaczyna się od jednej sesji.</div>
+</div>
 <div class="card">
 <h3>📈 Historia treningów</h3>
 <div id="workoutHistory" class="muted">Brak zapisanych treningów.</div>
@@ -135,15 +160,34 @@ const workouts={
   ['Spokojny spacer','5–10 minut','Tylko w zakresie, który nie nasila bólu pleców, kolana ani objawów w nodze.']
  ]}
 };
+let timerSeconds=0,timerInterval=null;
+function fmtTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function renderTrainingExtras(){
+ $('trainingCount').textContent=db.workouts.length;
+ const n=db.workouts.length, level=n>=20?'Regularny':n>=10?'Wytrwały':n>=4?'Aktywny':n>=1?'Początkujący':'Start';
+ $('trainingLevel').textContent=level;
+ $('trainingProgress').style.width=(Math.min(100,(n%4)/4*100))+'%';
+ $('trainingAchievement').textContent=n>=20?'Świetna regularność – pamiętaj o regeneracji.':n>=10?'Masz już 10 zapisanych sesji.':n>=4?'Osiągnięcie: 4 zapisane sesje.':n>=1?'Osiągnięcie: pierwsza zapisana sesja.':'Zapisz pierwszą sesję, aby rozpocząć.';
+ const now=new Date(), year=now.getFullYear(), month=now.getMonth(), first=new Date(year,month,1), days=new Date(year,month+1,0).getDate();
+ const done=new Set(db.workouts.map(x=>x.date));
+ let out='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center">'+['Pn','Wt','Śr','Cz','Pt','Sb','Nd'].map(x=>'<b class="muted">'+x+'</b>').join('');
+ let offset=(first.getDay()+6)%7;for(let i=0;i<offset;i++)out+='<span></span>';
+ for(let d=1;d<=days;d++){let date=year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');out+='<span style="padding:8px 0;border-radius:9px;background:'+(done.has(date)?'#dff3e7':'#f4f7f4')+';font-weight:'+(done.has(date)?'800':'400')+'">'+d+(done.has(date)?' ✓':'')+'</span>'}
+ $('trainingCalendar').innerHTML=out+'</div><p class="muted">'+now.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})+'</p>';
+}
 function renderWorkout(){
  const w=workouts[$('workoutSelect').value];
  $('workoutDetails').innerHTML='<h4>'+w.title+'</h4>'+w.items.map((x,i)=>'<div class="item"><b>'+x[0]+'</b><div class="muted">'+x[1]+'</div><p class="muted">'+x[2]+'</p></div>').join('');
  const todayDone=db.workouts.filter(x=>x.date===today());
  $('workoutStatus').textContent=todayDone.length?'Zapisane dzisiaj: '+todayDone.map(x=>x.name).join(', '):'Nie zapisano jeszcze treningu na dziś.';
- $('workoutHistory').innerHTML=db.workouts.length?[...db.workouts].reverse().map(x=>'<div class="item row between"><span>'+x.date+' – '+x.name+'</span><button class="secondary" data-del-workout="'+db.workouts.indexOf(x)+'">Usuń</button></div>').join(''):'Brak zapisanych treningów.';
+ renderTrainingExtras();
+ $('workoutHistory').innerHTML=db.workouts.length?[...db.workouts].reverse().map(x=>'<div class="item row between"><span>'+x.date+' – '+x.name+'<div class="muted">'+(x.sets??0)+' serii • '+(x.reps??0)+' powt. • '+(x.duration?fmtTime(x.duration):'bez czasu')+'</div></span><button class="secondary" data-del-workout="'+db.workouts.indexOf(x)+'">Usuń</button></div>').join(''):'Brak zapisanych treningów.';
 }
 $('workoutSelect').addEventListener('change',renderWorkout);
-$('completeWorkout').onclick=()=>{let key=$('workoutSelect').value;db.workouts.push({date:today(),name:workouts[key].title});save();renderWorkout()};
+$('completeWorkout').onclick=()=>{let key=$('workoutSelect').value,sets=Math.max(0,Number($('sessionSets').value)||0),reps=Math.max(0,Number($('sessionReps').value)||0),feel=$('sessionFeel').value;if(feel==='Objawy bólowe'){alert('Nie zapisujemy tego jako ukończonego treningu. Przerwij ćwiczenia i skonsultuj objawy.');return}db.workouts.push({date:today(),name:workouts[key].title,sets,reps,feel,duration:timerSeconds});save();renderWorkout();alert('Sesja zapisana!')};
+$('timerStart').onclick=()=>{if(timerInterval)return;timerInterval=setInterval(()=>{timerSeconds++;$('trainingTimer').textContent=fmtTime(timerSeconds)},1000)};
+$('timerPause').onclick=()=>{clearInterval(timerInterval);timerInterval=null};
+$('timerReset').onclick=()=>{clearInterval(timerInterval);timerInterval=null;timerSeconds=0;$('trainingTimer').textContent='00:00'};
 
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
